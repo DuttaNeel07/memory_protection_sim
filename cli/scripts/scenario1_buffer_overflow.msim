@@ -1,0 +1,19 @@
+# ============================================================
+# Scenario 1: Buffer Overflow into Another Process
+# Viva Focus: Virtual Address Space Isolation & Bounds Checking
+# ============================================================
+reset
+create WebBrowser 4
+create TextEditor 4
+ps
+pt 1
+
+# Step 1: Valid write within allocated Data page (VPN 2)
+write 1 0x2000
+
+# Step 2: Overflow attempt past virtual address limit (VPN 9 at 0x9000)
+trace 1 0x9000 w
+
+# Audit OS response: Process 1 terminated with SIGSEGV, frames reclaimed
+ps
+mem

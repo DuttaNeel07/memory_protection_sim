@@ -1,0 +1,59 @@
+# ============================================================
+# MEMORY PROTECTION SIMULATOR - COMPREHENSIVE CLI DEMONSTRATION
+# Demonstrates:
+# 1. Hardware setup and configuration inspection
+# 2. Process creation, address translation, and TLB caching
+# 3. Memory protection violation & automatic SIGSEGV process cleanup
+# 4. Copy-on-Write (fork) and shared memory (share)
+# 5. Permission modification (protect)
+# 6. Attack scenarios execution
+# 7. Hardware performance metrics & fault audit log
+# ============================================================
+
+# Step 1: Hardware Configuration
+config
+
+# Step 2: Create Processes
+create WebBrowser 4
+create TextEditor 4
+ps
+pt 1
+mem
+
+# Step 3: Address Translation & TLB Caching
+# First access: TLB Miss, Page Table Walk
+trace 1 0x1000 r
+# Second access to same page: TLB Hit!
+read 1 0x1010
+tlb
+
+# Step 4: Protection Violation Trapping
+# Write to read-only code page (R-X)
+trace 1 0x1000 w
+# Verify that OS terminated PID 1 and reclaimed its frames
+ps
+mem
+
+# Step 5: Copy-On-Write (COW) Fork Simulation
+create parent_proc 4
+fork 3
+pt 3
+pt 4
+# First write by child to shared frame triggers private copy
+write 4 0x2000
+pt 4
+
+# Step 6: Dynamic Page Permission Protection
+protect 3 2 r--
+pt 3
+write 3 0x2000
+
+# Step 7: Demonstration Attack Scenarios
+scenario run 1
+scenario run 3
+scenario run 4
+scenario run 5
+
+# Step 8: System Statistics & Audit Logs
+stats
+log 10

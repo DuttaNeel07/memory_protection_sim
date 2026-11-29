@@ -1,0 +1,15 @@
+# ============================================================
+# Scenario 5: Null Pointer Dereference
+# Viva Focus: Unmapped Virtual Page 0 (valid=0) & NULL Trapping
+# ============================================================
+reset
+create null_tester 4
+ps
+pt 1
+
+# Step 1: Application attempts to dereference NULL pointer at offset 0x0004
+trace 1 0x0004 r
+
+# Verification: Trapped with INVALID_PAGE, process terminated
+ps
+mem

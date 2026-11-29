@@ -1,0 +1,18 @@
+# ============================================================
+# Scenario 3: Execute from Stack/Data (NX Bit / DEP)
+# Viva Focus: No-Execute (NX / XD) Bit & Data Execution Prevention
+# ============================================================
+reset
+create exploit_demo 4
+ps
+pt 1
+
+# Step 1: Write shellcode into stack buffer (VPN 4, RW-)
+write 1 0x4000
+
+# Step 2: Attempt to execute shellcode on the stack
+trace 1 0x4000 x
+
+# Verification: MMU blocks execution with PROTECTION_VIOLATION
+ps
+mem
