@@ -1,15 +1,14 @@
 {
   "name": "memory-protection-simulator",
   "version": "1.0.0",
-  "description": "Interactive OS Memory Protection and Virtual Memory Simulator",
+  "description": "Interactive OS Memory Protection and Virtual Memory Simulator (CLI)",
   "type": "module",
+  "main": "cli/cli.js",
   "bin": {
     "memsim": "cli/cli.js"
   },
   "scripts": {
-    "test": "node tests/core.test.js",
-    "test:cli": "node tests/cli.test.js",
     "start": "node cli/cli.js",
-    "memsim": "node cli/cli.js"
+    "test": "node tests/core.test.js && node tests/cli.test.js"
   }
 }
