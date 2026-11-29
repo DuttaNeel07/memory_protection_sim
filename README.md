@@ -1,6 +1,10 @@
 # Memory Protection Simulator (CLI)
 **Interactive Operating Systems Simulator for Hardware MMU, Page Tables, and Kernel Faults**
 
+[![Launch Live Terminal](https://img.shields.io/badge/▶_Launch_Live_Terminal-In_Browser-22c55e?style=for-the-badge&logo=gnubash&logoColor=white)](https://stackblitz.com/github/jhamanas/memory_protection_sim)
+
+> ⚡ **Direct Web Terminal:** Click the button above (or [Open Live Terminal](https://stackblitz.com/github/jhamanas/memory_protection_sim)) to run the simulator directly in your browser with zero installation or cloning required!
+
 A command-line simulator demonstrating how modern operating systems and hardware Memory Management Units (MMUs) enforce memory protection, isolate process address spaces, handle page faults, and trap illegal accesses (`SIGSEGV`).
 
 Built with **pure Node.js 18+ (ES modules)** using standard built-in libraries (`readline`, `fs`, `process`). **Zero external dependencies, zero npm packages, zero build step.**
