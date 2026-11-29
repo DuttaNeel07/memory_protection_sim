@@ -1,13 +1,7 @@
 # Memory Protection & Virtual Memory Simulator
-**Interactive Operating Systems Laboratory for Hardware MMU, Page Tables, Kernel Faults, and Command-Line Interface**
+**Interactive Operating Systems Project: Hardware MMU, Page Tables, Kernel Faults (GUI + CLI)**
 
-[![CI Tests](https://github.com/jhamanas/memory_protection_sim/actions/workflows/ci.yml/badge.svg)](https://github.com/jhamanas/memory_protection_sim/actions)
-[![Live GUI Demo](https://img.shields.io/badge/Live_GUI-Open_Simulator-38bdf8?style=flat-square&logo=googlechrome)](https://jhamanas.github.io/memory_protection_sim/)
-[![Open in GitHub Codespaces](https://img.shields.io/badge/CLI-Run_in_Codespaces-22c55e?style=flat-square&logo=github)](https://github.com/jhamanas/memory_protection_sim/codespaces)
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/jhamanas/memory_protection_sim)
-
-> 🚀 **Live Browser GUI Demo:** [https://jhamanas.github.io/memory_protection_sim/](https://jhamanas.github.io/memory_protection_sim/)  
-> 💻 **Run CLI in Browser:** Open in [GitHub Codespaces](https://github.com/jhamanas/memory_protection_sim/codespaces) or [StackBlitz](https://stackblitz.com/github/jhamanas/memory_protection_sim).
+> 🔗 **Live Demo (Open in Browser):** [https://jhamanas.github.io/memory_protection_sim/](https://jhamanas.github.io/memory_protection_sim/)
 
 An interactive, zero-dependency simulator demonstrating how modern operating systems and hardware Memory Management Units (MMUs) enforce memory protection, isolate process address spaces, handle page faults, and trap illegal accesses (SIGSEGV).
 
