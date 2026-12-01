@@ -1,14 +1,9 @@
 .git/
-node_modules/
 build/
 memsim
 test_core
 test_cli
 *.o
 .DS_Store
-js/
-cli/*.js
-tests/*.js
-package.json
-run.bat
 MEMORY.md
+README.md
