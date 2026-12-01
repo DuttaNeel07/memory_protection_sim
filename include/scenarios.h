@@ -18,7 +18,7 @@ typedef struct {
     const char *title;
     const char *tag;
     const char *description;
-    const char *viva_topic;
+    const char *concept;
     const char *explanation;
     void (*prepare)(SimSession *sess, ScenarioStep *steps, int *step_count);
 } ScenarioDef;

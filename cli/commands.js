@@ -593,7 +593,6 @@ function runScenarioInCli(session, scenario) {
   lines.push(bold(cyan(`\n=== SCENARIO: ${scenario.title} ===`, session.config.color), session.config.color));
   lines.push(`Category:    ${scenario.tag}`);
   lines.push(`Description: ${scenario.description}`);
-  lines.push(`Viva Focus:  ${scenario.vivaTopic}`);
   lines.push('');
 
   // Create an adapter interface expected by scenarios.js run(app)

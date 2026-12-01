@@ -197,8 +197,8 @@ static bool handle_scenario_run(SimSession *sess, const ScenarioDef *sc, Command
     APPEND_STR(hdr_col); free(hdr_col); APPEND_STR("\n");
 
     char meta[512];
-    snprintf(meta, sizeof(meta), "Category:    %s\nDescription: %s\nViva Focus:  %s\n\n",
-             sc->tag, sc->description, sc->viva_topic);
+    snprintf(meta, sizeof(meta), "Category:    %s\nDescription: %s\n\n",
+             sc->tag, sc->description);
     APPEND_STR(meta);
 
     for (int i = 0; i < step_count; i++) {
@@ -584,7 +584,7 @@ bool dispatch_command(SimSession *sess, const char *line, CommandOutcome *out) {
                 char *tit_c = color_alloc(all[i].title, "\x1b[1m", c);
                 char *cmd_c = color_alloc(cmd_s, "\x1b[36m", c);
                 len += (size_t)snprintf(buf + len, cap - len, "  %s %s\n     Concept: %s\n     Command: %s%s",
-                                        num_c, tit_c, all[i].viva_topic, cmd_c, i + 1 < sc_count ? "\n" : "");
+                                        num_c, tit_c, all[i].concept, cmd_c, i + 1 < sc_count ? "\n" : "");
                 free(num_c); free(tit_c); free(cmd_c);
             }
             out->ok = true;
