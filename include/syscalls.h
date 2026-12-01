@@ -36,12 +36,14 @@ typedef struct {
     Process processes[MAX_PROCS];
     int process_count;
     int next_pid;
+    bool hardware_initialized;
     char history[MAX_HISTORY][256];
     int history_count;
 } SimSession;
 
 SimConfig sys_default_config(void);
 void sys_session_init(SimSession *sess, const SimConfig *initial_cfg);
+void sys_session_destroy(SimSession *sess);
 void sys_init_hardware(SimSession *sess);
 void sys_init_demo_processes(SimSession *sess);
 void sys_reset(SimSession *sess, char *out_msg, size_t msg_sz);

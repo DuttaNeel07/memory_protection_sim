@@ -580,6 +580,8 @@ char *render_memory_map(const PhysicalMemory *pm, bool enable_color) {
 
     sb_append_color(&sb, ANSI_DIM, hdr.data, enable_color);
     sb_appendf(&sb, "\n%s\n", own.data);
+    sb_appendf(&sb, "Backing RAM allocated: %zu bytes (%d active frames)\n",
+               stats.allocated_bytes, stats.used_frames);
     sb_append_color(&sb, ANSI_DIM, "Legend: K = kernel, number = PID, - = free", enable_color);
 
     free(hdr.data);

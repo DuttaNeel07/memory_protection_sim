@@ -71,9 +71,21 @@ void sys_session_init(SimSession *sess, const SimConfig *initial_cfg) {
     sys_init_hardware(sess);
 }
 
+void sys_session_destroy(SimSession *sess) {
+    if (!sess) return;
+    if (sess->hardware_initialized) {
+        pm_destroy(&sess->pm);
+        sess->hardware_initialized = false;
+    }
+}
+
 void sys_init_hardware(SimSession *sess) {
     if (!sess) return;
+    if (sess->hardware_initialized) {
+        pm_destroy(&sess->pm);
+    }
     pm_init(&sess->pm, sess->config.frames, sess->config.page_size, DEFAULT_KERNEL_FRAMES);
+    sess->hardware_initialized = true;
     tlb_init(&sess->tlb, sess->config.tlb_size, sess->config.tlb_policy,
              sess->config.tlb_time, sess->config.mem_time, sess->config.tlb);
     mmu_init(&sess->mmu, sess->config.page_size, sess->config.nx, &sess->tlb);
@@ -559,6 +571,9 @@ static bool sys_page_fault_handler(Process *proc, int vpn, PageTableEntry *pte, 
     old_f->ref_count = 1;
     old_f->shared_pid_count = 1;
     old_f->shared_pids[0] = proc->pid;
+    if (old_f->bytes && old_f->alloc_size > 0) {
+        memset(old_f->bytes, 0, old_f->alloc_size);
+    }
     snprintf(old_f->data, sizeof(old_f->data), "%s [Swapped In Page %d]", proc->name, vpn);
 
     pte->frame = victim;

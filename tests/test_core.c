@@ -418,6 +418,63 @@ static void test_syscalls_mprotect_shm_and_swap(void) {
     AccessLogEntry log;
     assert(sys_access(&sess, pid1, 2 * 4096, ACCESS_WRITE, &res, &log, err, sizeof(err)));
     assert(!res.success && res.fault.type == FAULT_PROTECTION_VIOLATION);
+
+    sys_session_destroy(&sess);
+}
+
+static void test_backing_ram_allocation_and_free(void) {
+    PhysicalMemory pm;
+    pm_init(&pm, 16, 4096, DEFAULT_KERNEL_FRAMES);
+
+    Process proc;
+    proc_init(&proc, 1, "HeapUser", false, 4096, 16);
+    proc_setup_standard_regions(&proc, &pm);
+
+    MMU mmu;
+    mmu_init(&mmu, 4096, true, NULL);
+    TranslationResult res;
+    mmu_translate_and_access(&mmu, &proc, 2 * 4096, ACCESS_WRITE, &pm, NULL, NULL, &res);
+    assert(res.success);
+
+    PageTableEntry *p2 = pt_get_entry(&proc.page_table, 2);
+    uint8_t b = 0;
+    assert(pm_read_byte(&pm, p2->frame, 0, &b) && b == 0xA5);
+
+    MemoryStats ms_before = pm_get_stats(&pm);
+    assert(ms_before.allocated_bytes == (size_t)ms_before.used_frames * 4096);
+
+    pm_destroy(&pm);
+    MemoryStats ms_after = pm_get_stats(&pm);
+    assert(ms_after.allocated_bytes == 0);
+}
+
+static void test_backing_ram_cow_isolation(void) {
+    PhysicalMemory pm;
+    pm_init(&pm, 16, 4096, DEFAULT_KERNEL_FRAMES);
+
+    Process parent, child;
+    proc_init(&parent, 1, "Parent", false, 4096, 16);
+    proc_setup_standard_regions(&parent, &pm);
+
+    PageTableEntry *p_pte = pt_get_entry(&parent.page_table, 2);
+    assert(pm_write_byte(&pm, p_pte->frame, 16, 0x42));
+
+    assert(proc_clone_cow(&parent, 2, "Child", &pm, &child));
+
+    MMU mmu;
+    mmu_init(&mmu, 4096, true, NULL);
+    TranslationResult w;
+    mmu_translate_and_access(&mmu, &child, 2 * 4096 + 8, ACCESS_WRITE, &pm, NULL, NULL, &w);
+    assert(w.success && w.is_cow_resolved);
+
+    PageTableEntry *c_pte = pt_get_entry(&child.page_table, 2);
+    uint8_t cb = 0, pb = 0;
+    /* Child inherited byte 0x42 at offset 16 via real memcpy, and wrote 0xA5 at offset 8 */
+    assert(pm_read_byte(&pm, c_pte->frame, 16, &cb) && cb == 0x42);
+    assert(pm_read_byte(&pm, c_pte->frame, 8, &cb) && cb == 0xA5);
+    assert(pm_read_byte(&pm, p_pte->frame, 8, &pb) && pb != 0xA5);
+
+    pm_destroy(&pm);
 }
 
 int main(void) {
@@ -443,6 +500,8 @@ int main(void) {
     RUN_TEST(test_process_termination_reclaims_frames);
     RUN_TEST(test_segmentation_mode);
     RUN_TEST(test_syscalls_mprotect_shm_and_swap);
+    RUN_TEST(test_backing_ram_allocation_and_free);
+    RUN_TEST(test_backing_ram_cow_isolation);
 
     printf("\n======================================================\n");
     printf(" ALL CORE TESTS PASSED: %d / %d tests succeeded!\n", g_passed, g_total);

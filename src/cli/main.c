@@ -230,11 +230,15 @@ int main(int argc, char **argv) {
     SimSession sess;
     sys_session_init(&sess, &cfg);
 
+    int exit_code = 0;
     if (command != NULL) {
-        return run_command_mode(&sess, command);
+        exit_code = run_command_mode(&sess, command);
+    } else if (script_file != NULL) {
+        exit_code = run_script_mode(&sess, script_file);
+    } else {
+        exit_code = run_repl(&sess);
     }
-    if (script_file != NULL) {
-        return run_script_mode(&sess, script_file);
-    }
-    return run_repl(&sess);
+
+    sys_session_destroy(&sess);
+    return exit_code;
 }

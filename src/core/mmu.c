@@ -310,6 +310,7 @@ void mmu_translate_and_access(
 
                 if (new_frame != -1) {
                     int old_num = old_frame->frame_number;
+                    pm_copy_frame_bytes(pm, new_frame, old_num);
                     pm_decrement_ref_or_free(pm, pte->frame, proc->pid);
                     pte->frame = new_frame;
                     pte->write = true;
@@ -395,11 +396,21 @@ void mmu_translate_and_access(
         }
     }
 
-    /* STEP 8: Compute Physical Address */
+    /* STEP 8: Compute Physical Address & Perform Backing Memory Access */
     int frame = pte->frame;
     long long physical_address = ((long long)frame * mmu->page_size) + split.offset;
     out->frame = frame;
     out->physical_address = physical_address;
+
+    if (pm) {
+        if (access_type == ACCESS_WRITE) {
+            pm_write_byte(pm, frame, split.offset, 0xA5);
+        } else {
+            uint8_t byte_val = 0;
+            pm_read_byte(pm, frame, split.offset, &byte_val);
+            (void)byte_val;
+        }
+    }
 
     {
         char pa_hex[32];
